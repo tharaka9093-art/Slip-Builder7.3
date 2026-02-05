@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultra Slip Builder V7.3</title>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif;}
+    body{
+      background: radial-gradient(circle at top, #111827, #05070d);
+      color:white;min-height:100vh;overflow-x:hidden;
+    }
+
+    nav{
+      position:sticky;top:0;z-index:999;
+      width:100%;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 18px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    nav .logo{
+      font-size:18px;font-weight:800;color:#38bdf8;letter-spacing:1px;
+    }
+    nav ul{list-style:none;display:flex;gap:14px;flex-wrap:wrap;}
+    nav ul li{
+      cursor:pointer;font-size:13px;padding:8px 12px;border-radius:10px;
+      background: rgba(255,255,255,0.05);transition:0.25s;
+    }
+    nav ul li:hover{background: rgba(56,189,248,0.2);color:#38bdf8;}
+    nav .status{font-size:12px;opacity:0.85;}
+
+    header{text-align:center;padding: 25px 15px;}
+    header h1{
+      font-size:32px;margin-bottom:6px;
+      background: linear-gradient(to right, #38bdf8, #22c55e);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    header p{opacity:0.75;font-size:14px;max-width:750px;margin:auto;line-height:1.6;}
+
+    .container{
+      width:100%;max-width:1250px;margin:auto;padding:20px;
+      display:grid;grid-template-columns: 1fr 1fr;gap:18px;
+    }
+
+    .card{
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+
+    .card h2{font-size:16px;color:#38bdf8;margin-bottom:14px;}
+
+    .dashboard{
+      display:grid;grid-template-columns: repeat(2, 1fr);gap:12px;
+    }
+
+    .stat{
+      background: rgba(255,255,255,0.06);
+      border-radius:14px;padding:14px;text-align:center;
+    }
+
+    .stat span{font-size:12px;opacity:0.7;}
+    .stat input{
+      margin-top:10px;width:100%;padding:10px;border:none;outline:none;
+      border-radius:12px;text-align:center;
+      background: rgba(255,255,255,0.08);
+      color:white;font-size:15px;font-weight:800;
+    }
+    .stat strong{display:block;margin-top:10px;font-size:18px;color:#22c55e;}
+
+    .tipbox{
+      margin-top:14px;
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.2);
+      padding:12px;border-radius:14px;font-size:13px;line-height:1.6;
+    }
+
+    .form-grid{
+      display:grid;grid-template-columns: 1fr 1fr;gap:12px;
+    }
+
+    input, select{
+      padding:12px;border:none;outline:none;border-radius:12px;
+      background: rgba(255,255,255,0.08);color:white;
+    }
+    input::placeholder{color: rgba(255,255,255,0.55);}
+    select option{color:black;}
+
+    button{
+      border:none;cursor:pointer;border-radius:12px;
+      padding:12px;font-weight:800;transition:0.25s;
+    }
+    .btn-add{grid-column: span 2;background:#38bdf8;color:black;}
+    .btn-add:hover{background:#0ea5e9;}
+
+    .slip-list{max-height:260px;overflow-y:auto;padding-right:6px;}
+    .slip-item{
+      background: rgba(255,255,255,0.07);
+      padding:12px;border-radius:14px;margin-bottom:10px;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+    }
+    .slip-item h4{font-size:14px;margin-bottom:4px;}
+    .slip-item p{font-size:12px;opacity:0.75;line-height:1.4;}
+
+    .risk-badge{
+      font-size:11px;padding:6px 10px;border-radius:999px;
+      font-weight:900;text-transform:uppercase;white-space:nowrap;
+    }
+    .risk-low{ background: rgba(34,197,94,0.2); color:#22c55e; }
+    .risk-mid{ background: rgba(250,204,21,0.2); color:#facc15; }
+    .risk-high{ background: rgba(239,68,68,0.2); color:#ef4444; }
+
+    .removeBtn{
+      background:#ef4444;color:white;padding:9px 10px;border-radius:12px;font-size:12px;
+    }
+    .removeBtn:hover{background:#dc2626;}
+
+    .summary{
+      margin-top:12px;display:grid;
+      grid-template-columns: repeat(2, 1fr);gap:12px;
+    }
+    .summary-box{
+      background: rgba(255,255,255,0.07);
+      padding:12px;border-radius:14px;text-align:center;
+    }
+    .summary-box span{font-size:12px;opacity:0.7;}
+    .summary-box h3{margin-top:6px;font-size:18px;color:#38bdf8;}
+    .summary-box input{
+      width:100%;margin-top:8px;padding:10px;border:none;outline:none;
+      border-radius:12px;background: rgba(255,255,255,0.08);
+      color:white;text-align:center;font-weight:900;
+    }
+    .highlight h3{color:#22c55e;font-size:20px;}
+
+    .actions{margin-top:15px;display:flex;gap:10px;}
+    .btn-danger{flex:1;background:#ef4444;color:white;}
+    .btn-danger:hover{background:#dc2626;}
+    .btn-copy{flex:1;background:#22c55e;color:black;}
+    .btn-copy:hover{background:#16a34a;}
+    .btn-save{flex:1;background:#facc15;color:black;}
+    .btn-save:hover{background:#eab308;}
+
+    /* ANALYZER PANEL */
+    .analyzer-grid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .analyzer-box{
+      background: rgba(255,255,255,0.06);
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+    }
+
+    .analyzer-box span{
+      font-size:12px;
+      opacity:0.7;
+    }
+
+    .analyzer-box h3{
+      margin-top:8px;
+      font-size:20px;
+      font-weight:900;
+    }
+
+    .grade-A{color:#22c55e;}
+    .grade-B{color:#38bdf8;}
+    .grade-C{color:#facc15;}
+    .grade-D{color:#ef4444;}
+
+    .confidence-bar{
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      background: rgba(255,255,255,0.08);
+      margin-top:10px;
+      overflow:hidden;
+    }
+
+    .confidence-fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: linear-gradient(to right, #ef4444, #facc15, #22c55e);
+      transition:0.3s;
+    }
+
+    .warning{
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      font-size:13px;
+      line-height:1.6;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      opacity:0.95;
+    }
+
+    .toggle-box{
+      margin-top:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:14px;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .toggle-box span{
+      font-size:13px;
+      opacity:0.9;
+    }
+
+    .switch{
+      width:55px;
+      height:28px;
+      background: rgba(255,255,255,0.12);
+      border-radius:999px;
+      position:relative;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .switch::after{
+      content:"";
+      width:22px;height:22px;
+      background:white;
+      border-radius:50%;
+      position:absolute;
+      top:3px;left:4px;
+      transition:0.3s;
+    }
+
+    .switch.active{
+      background: rgba(34,197,94,0.3);
+    }
+
+    .switch.active::after{
+      left:28px;
+      background:#22c55e;
+    }
+
+    /* HISTORY */
+    .history-list{max-height:300px;overflow-y:auto;padding-right:6px;}
+    .history-item{
+      background: rgba(255,255,255,0.06);
+      border-radius:14px;padding:12px;margin-bottom:10px;
+    }
+    .history-item h4{font-size:13px;margin-bottom:6px;color:#38bdf8;}
+    .history-item p{font-size:12px;opacity:0.8;line-height:1.5;}
+    .history-actions{display:flex;gap:10px;margin-top:10px;}
+    .btn-win{flex:1;background:#22c55e;color:black;}
+    .btn-loss{flex:1;background:#ef4444;color:white;}
+    .btn-delete{flex:1;background: rgba(255,255,255,0.08);color:white;}
+
+    footer{text-align:center;padding:20px;font-size:12px;opacity:0.6;}
+
+    @media(max-width:900px){
+      .container{grid-template-columns:1fr;}
+      nav{flex-direction:column;gap:10px;}
+      nav ul{justify-content:center;}
+      .analyzer-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="logo">⚽ UltraSlip V7.3</div>
+
+    <ul>
+      <li onclick="scrollToSection('dashboard')">Dashboard</li>
+      <li onclick="scrollToSection('builder')">Slip Builder</li>
+      <li onclick="scrollToSection('analyzer')">Slip Analyzer</li>
+      <li onclick="scrollToSection('history')">Slip History</li>
+    </ul>
+
+    <div class="status" id="statusText">🟢 Ready</div>
+  </nav>
+
+  <header>
+    <h1>Ultra Pro Slip Builder V7.3</h1>
+    <p>
+      Manual match input + Auto safe market suggestion + Risk Analyzer AI + Safe Mode.
+      Professional betting dashboard system with bankroll control and slip history.
+    </p>
+  </header>
+
+  <main class="container">
+
+    <!-- DASHBOARD -->
+    <section class="card" id="dashboard">
+      <h2>📊 Dashboard (Bankroll Control)</h2>
+
+      <div class="dashboard">
+        <div class="stat">
+          <span>Bankroll (Rs.)</span>
+          <input type="number" id="bankroll" value="20000">
+        </div>
+
+        <div class="stat">
+          <span>Daily Target (Rs.)</span>
+          <input type="number" id="dailyTarget" value="3000">
+        </div>
+
+        <div class="stat">
+          <span>Recommended Stake (Auto)</span>
+          <strong id="recommendedStake">0</strong>
+        </div>
+
+        <div class="stat">
+          <span>Today Profit/Loss</span>
+          <strong id="todayProfit">0</strong>
+        </div>
+      </div>
+
+      <div class="tipbox" id="bankrollTip">
+        🔥 Tip: Keep stake between 2% - 5% of bankroll. Avoid chasing losses.
+      </div>
+    </section>
+
+    <!-- BUILDER -->
+    <section class="card" id="builder">
+      <h2>➕ Slip Builder (Manual Input)</h2>
+
+      <div class="form-grid">
+        <input type="text" id="league" placeholder="League (e.g. Premier League)">
+        <input type="text" id="match" placeholder="Match (e.g. Arsenal vs Chelsea)">
+
+        <select id="market">
+          <option value="AUTO">AUTO Safe Market Suggest</option>
+          <option value="1X">1X (Home/Draw)</option>
+          <option value="X2">X2 (Away/Draw)</option>
+          <option value="12">12 (No Draw)</option>
+          <option value="Over 1.5">Over 1.5 Goals</option>
+          <option value="Over 2.5">Over 2.5 Goals</option>
+          <option value="Under 3.5">Under 3.5 Goals</option>
+          <option value="Under 4.5">Under 4.5 Goals</option>
+          <option value="BTTS Yes">BTTS Yes</option>
+          <option value="BTTS No">BTTS No</option>
+          <option value="Home Win">Home Win</option>
+          <option value="Away Win">Away Win</option>
+        </select>
+
+        <input type="number" step="0.01" id="odds" placeholder="Odds (if AUTO leave empty)">
+
+        <button class="btn-add" onclick="addMatch()">Add Match</button>
+      </div>
+
+      <div style="margin-top:15px;">
+        <h2>📌 Current Slip</h2>
+        <div class="slip-list" id="slipList">
+          <p style="opacity:0.6;text-align:center;padding:20px;">No matches added yet...</p>
+        </div>
+
+        <div class="summary">
+          <div class="summary-box">
+            <span>Total Matches</span>
+            <h3 id="totalMatches">0</h3>
+          </div>
+
+          <div class="summary-box">
+            <span>Total Odds</span>
+            <h3 id="totalOdds">1.00</h3>
+          </div>
+
+          <div class="summary-box">
+            <span>Stake (Rs.)</span>
+            <input type="number" id="stake" value="500" oninput="renderSlip()">
+          </div>
+
+          <div class="summary-box highlight">
+            <span>Possible Win</span>
+            <h3 id="possibleWin">0.00</h3>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-danger" onclick="clearSlip()">Clear Slip</button>
+          <button class="btn-copy" onclick="copySlip()">Copy Slip</button>
+          <button class="btn-save" onclick="saveSlip()">Save Slip</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYZER -->
+    <section class="card" id="analyzer">
+      <h2>🤖 Slip Analyzer AI (V7.3)</h2>
+
+      <div class="toggle-box">
+        <span>🛡️ Safe Mode (Block High Risk Picks)</span>
+        <div class="switch" id="safeSwitch" onclick="toggleSafeMode()"></div>
+      </div>
+
+      <div class="analyzer-grid">
+        <div class="analyzer-box">
+          <span>Slip Grade</span>
+          <h3 id="slipGrade" class="grade-B">B</h3>
+        </div>
+
+        <div class="analyzer-box">
+          <span>Confidence %</span>
+          <h3 id="confidenceText">0%</h3>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="confidenceFill"></div>
+          </div>
+        </div>
+
+        <div class="analyzer-box">
+          <span>Risk Breakdown</span>
+          <h3 id="riskBreakdown">LOW:0 MID:0 HIGH:0</h3>
+        </div>
+
+        <div class="analyzer-box">
+          <span>Smart Stake Suggestion</span>
+          <h3 id="smartStake">Rs.0</h3>
+        </div>
+      </div>
+
+      <div class="warning" id="warningBox">
+        Add matches to see analysis...
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="card" id="history">
+      <h2>📜 Slip History (Saved Slips)</h2>
+      <div class="history-list" id="historyList">
+        <p style="opacity:0.6;text-align:center;padding:20px;">No saved slips yet...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    UltraSlip V7.3 • Slip Analyzer AI • Safe Mode • Smart Stake Engine
+  </footer>
+
+  <script>
+    let slip = [];
+    let safeMode = JSON.parse(localStorage.getItem("safeMode")) || false;
+
+    let slipHistory = JSON.parse(localStorage.getItem("slipHistory")) || [];
+    let todayProfit = parseFloat(localStorage.getItem("todayProfit")) || 0;
+
+    const bankrollInput = document.getElementById("bankroll");
+    const dailyTargetInput = document.getElementById("dailyTarget");
+
+    function scrollToSection(id){
+      document.getElementById(id).scrollIntoView({behavior:"smooth"});
+    }
+
+    function setStatus(text){
+      document.getElementById("statusText").innerText = text;
+    }
+
+    function toggleSafeMode(){
+      safeMode = !safeMode;
+      localStorage.setItem("safeMode", JSON.stringify(safeMode));
+      updateSafeSwitch();
+      setStatus(safeMode ? "🛡️ Safe Mode ON" : "⚠️ Safe Mode OFF");
+    }
+
+    function updateSafeSwitch(){
+      const sw = document.getElementById("safeSwitch");
+      if(safeMode) sw.classList.add("active");
+      else sw.classList.remove("active");
+    }
+
+    function autoPick(userOdds){
+      if(!userOdds || isNaN(userOdds)) userOdds = 1.40;
+
+      if(userOdds <= 1.35){
+        return { market: "Under 4.5 Goals", risk:"LOW", odds:1.20 };
+      }
+      else if(userOdds <= 1.55){
+        return { market: "Over 1.5 Goals", risk:"LOW", odds:1.35 };
+      }
+      else if(userOdds <= 1.75){
+        return { market: "1X (Home/Draw)", risk:"MEDIUM", odds:1.50 };
+      }
+      else if(userOdds <= 2.10){
+        return { market: "Under 3.5 Goals", risk:"MEDIUM", odds:1.60 };
+      }
+      else{
+        return { market: "Over 2.5 Goals", risk:"HIGH", odds:1.75 };
+      }
+    }
+
+    function getRiskBadge(risk){
+      if(risk === "LOW") return "risk-badge risk-low";
+      if(risk === "MEDIUM") return "risk-badge risk-mid";
+      return "risk-badge risk-high";
+    }
+
+    function addMatch(){
+      const league = document.getElementById("league").value.trim();
+      const match = document.getElementById("match").value.trim();
+      const market = document.getElementById("market").value;
+      let odds = parseFloat(document.getElementById("odds").value);
+
+      if(!league || !match){
+        alert("⚠️ League and Match must be filled!");
+        return;
+      }
+
+      let finalMarket = market;
+      let risk = "LOW";
+
+      if(market === "AUTO"){
+        const auto = autoPick(odds);
+        finalMarket = auto.market;
+        risk = auto.risk;
+        odds = auto.odds;
+      } else {
+        if(isNaN(odds) || odds <= 1){
+          alert("⚠️ Enter valid odds (>1.00) or use AUTO mode!");
+          return;
+        }
+        if(odds <= 1.50) risk = "LOW";
+        else if(odds <= 2.00) risk = "MEDIUM";
+        else risk = "HIGH";
+      }
+
+      // SAFE MODE BLOCK
+      if(safeMode && risk === "HIGH"){
+        alert("🛡️ Safe Mode ON: High risk picks are blocked!");
+        return;
+      }
+
+      slip.push({ league, match, market: finalMarket, odds, risk });
+      setStatus("✅ Match Added");
+      renderSlip();
+
+      document.getElementById("league").value = "";
+      document.getElementById("match").value = "";
+      document.getElementById("odds").value = "";
+    }
+
+    function calculateTotalOdds(){
+      return slip.reduce((acc, item) => acc * item.odds, 1);
+    }
+
+    function removeMatch(index){
+      slip.splice(index, 1);
+      setStatus("🗑️ Match Removed");
+      renderSlip();
+    }
+
+    function clearSlip(){
+      slip = [];
+      setStatus("⚠️ Slip Cleared");
+      renderSlip();
+    }
+
+    function copySlip(){
+      if(slip.length === 0){
+        alert("Slip empty!");
+        return;
+      }
+
+      let text = "🔥 ULTRA SLIP V7.3 🔥\n\n";
+
+      slip.forEach((item, i) => {
+        text += `${i+1}. ${item.league}\n${item.match}\nPick: ${item.market}\nOdds: ${item.odds.toFixed(2)} | Risk: ${item.risk}\n\n`;
+      });
+
+      const stake = parseFloat(document.getElementById("stake").value) || 0;
+
+      text += `Total Odds: ${calculateTotalOdds().toFixed(2)}\n`;
+      text += `Stake: Rs.${stake}\n`;
+      text += `Possible Win: Rs.${(stake * calculateTotalOdds()).toFixed(2)}\n`;
+
+      navigator.clipboard.writeText(text);
+      setStatus("📋 Slip Copied");
+      alert("✅ Slip copied to clipboard!");
+    }
+
+    function saveSlip(){
+      if(slip.length === 0){
+        alert("Slip empty!");
+        return;
+      }
+
+      const stake = parseFloat(document.getElementById("stake").value) || 0;
+      const totalOdds = calculateTotalOdds();
+
+      const newSlip = {
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        matches: slip,
+        stake: stake,
+        totalOdds: totalOdds,
+        possibleWin: stake * totalOdds,
+        result: "PENDING"
+      };
+
+      slipHistory.unshift(newSlip);
+      localStorage.setItem("slipHistory", JSON.stringify(slipHistory));
+
+      setStatus("💾 Slip Saved");
+      alert("✅ Slip saved to history!");
+      renderHistory();
+    }
+
+    function renderHistory(){
+      const historyList = document.getElementById("historyList");
+      historyList.innerHTML = "";
+
+      if(slipHistory.length === 0){
+        historyList.innerHTML = `<p style="opacity:0.6;text-align:center;padding:20px;">No saved slips yet...</p>`;
+        return;
+      }
+
+      slipHistory.forEach((s) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        div.innerHTML = `
+          <h4>Slip - ${s.date} (${s.result})</h4>
+          <p>
+            Matches: ${s.matches.length}<br>
+            Total Odds: ${s.totalOdds.toFixed(2)}<br>
+            Stake: Rs.${s.stake}<br>
+            Possible Win: Rs.${s.possibleWin.toFixed(2)}
+          </p>
+
+          <div class="history-actions">
+            <button class="btn-win" onclick="markWin(${s.id})">WIN</button>
+            <button class="btn-loss" onclick="markLoss(${s.id})">LOSS</button>
+            <button class="btn-delete" onclick="deleteSlip(${s.id})">DELETE</button>
+          </div>
+        `;
+
+        historyList.appendChild(div);
+      });
+
+      updateDashboard();
+    }
+
+    function markWin(id){
+      const slipItem = slipHistory.find(s => s.id === id);
+      if(!slipItem) return;
+
+      if(slipItem.result !== "PENDING"){
+        alert("Already marked!");
+        return;
+      }
+
+      slipItem.result = "WIN";
+      todayProfit += (slipItem.possibleWin - slipItem.stake);
+
+      localStorage.setItem("slipHistory", JSON.stringify(slipHistory));
+      localStorage.setItem("todayProfit", todayProfit);
+
+      setStatus("🏆 Marked WIN");
+      renderHistory();
+    }
+
+    function markLoss(id){
+      const slipItem = slipHistory.find(s => s.id === id);
+      if(!slipItem) return;
+
+      if(slipItem.result !== "PENDING"){
+        alert("Already marked!");
+        return;
+      }
+
+      slipItem.result = "LOSS";
+      todayProfit -= slipItem.stake;
+
+      localStorage.setItem("slipHistory", JSON.stringify(slipHistory));
+      localStorage.setItem("todayProfit", todayProfit);
+
+      setStatus("💀 Marked LOSS");
+      renderHistory();
+    }
+
+    function deleteSlip(id){
+      slipHistory = slipHistory.filter(s => s.id !== id);
+      localStorage.setItem("slipHistory", JSON.stringify(slipHistory));
+
+      setStatus("🗑️ Slip Deleted");
+      renderHistory();
+    }
+
+    /* ===== ANALYZER AI ENGINE ===== */
+    function analyzeSlip(){
+      const warningBox = document.getElementById("warningBox");
+      const slipGrade = document.getElementById("slipGrade");
+      const confidenceText = document.getElementById("confidenceText");
+      const confidenceFill = document.getElementById("confidenceFill");
+      const riskBreakdown = document.getElementById("riskBreakdown");
+      const smartStake = document.getElementById("smartStake");
+
+      if(slip.length === 0){
+        warningBox.innerHTML = "Add matches to see analysis...";
+        slipGrade.innerText = "-";
+        confidenceText.innerText = "0%";
+        confidenceFill.style.width = "0%";
+        riskBreakdown.innerText = "LOW:0 MID:0 HIGH:0";
+        smartStake.innerText = "Rs.0";
+        return;
+      }
+
+      let low=0, mid=0, high=0;
+
+      slip.forEach(m=>{
+        if(m.risk==="LOW") low++;
+        if(m.risk==="MEDIUM") mid++;
+        if(m.risk==="HIGH") high++;
+      });
+
+      riskBreakdown.innerText = `LOW:${low} MID:${mid} HIGH:${high}`;
+
+      const totalOdds = calculateTotalOdds();
+
+      // confidence formula
+      let confidence = 100;
+      confidence -= high * 25;
+      confidence -= mid * 12;
+      confidence -= (slip.length - 2) * 6;
+
+      if(totalOdds > 4) confidence -= 20;
+      if(totalOdds > 6) confidence -= 30;
+
+      if(confidence < 5) confidence = 5;
+      if(confidence > 95) confidence = 95;
+
+      confidenceText.innerText = confidence.toFixed(0) + "%";
+      confidenceFill.style.width = confidence.toFixed(0) + "%";
+
+      // grade system
+      let grade = "D";
+      let gradeClass = "grade-D";
+
+      if(confidence >= 85){ grade="A"; gradeClass="grade-A"; }
+      else if(confidence >= 70){ grade="B"; gradeClass="grade-B"; }
+      else if(confidence >= 55){ grade="C"; gradeClass="grade-C"; }
+
+      slipGrade.className = gradeClass;
+      slipGrade.innerText = grade;
+
+      // Smart stake based on confidence
+      const bankroll = parseFloat(bankrollInput.value) || 0;
+      let stakePercent = 0.03; // base 3%
+
+      if(confidence >= 85) stakePercent = 0.05;
+      else if(confidence >= 70) stakePercent = 0.035;
+      else if(confidence >= 55) stakePercent = 0.025;
+      else stakePercent = 0.015;
+
+      const suggestedStake = Math.round(bankroll * stakePercent);
+      smartStake.innerText = "Rs." + suggestedStake;
+
+      // warnings
+      let warnText = "";
+
+      if(high > 0){
+        warnText += "⚠️ High risk picks detected. Reduce risk by using Under 4.5 / Over 1.5 / 1X markets.<br><br>";
+      }
+
+      if(totalOdds > 4){
+        warnText += "⚠️ Total odds is high (" + totalOdds.toFixed(2) + "). Safe slips usually stay between 2.0 - 4.0.<br><br>";
+      }
+
+      if(slip.length > 6){
+        warnText += "⚠️ Too many matches. More matches = higher chance of losing.<br><br>";
+      }
+
+      if(confidence >= 85){
+        warnText += "✅ This slip is strong. Consider staking with discipline and stop after profit.";
+      } else if(confidence >= 70){
+        warnText += "🟡 Medium safe slip. Keep stake moderate. Avoid increasing odds.";
+      } else if(confidence >= 55){
+        warnText += "🟠 Risky slip. Better reduce matches or use safer markets.";
+      } else {
+        warnText += "🔴 Very risky slip. Not recommended for daily target strategy.";
+      }
+
+      warningBox.innerHTML = warnText;
+    }
+
+    function updateDashboard(){
+      const bankroll = parseFloat(bankrollInput.value) || 0;
+      const recommended = Math.round(bankroll * 0.03);
+
+      document.getElementById("recommendedStake").innerText = "Rs." + recommended;
+      document.getElementById("todayProfit").innerText = "Rs." + todayProfit.toFixed(0);
+
+      const dailyTarget = parseFloat(dailyTargetInput.value) || 0;
+      const tip = document.getElementById("bankrollTip");
+
+      if(todayProfit >= dailyTarget){
+        tip.innerHTML = "✅ Target reached! Stop betting for today. Discipline = Profit.";
+        tip.style.borderColor = "rgba(34,197,94,0.4)";
+        tip.style.background = "rgba(34,197,94,0.15)";
+      } else if(todayProfit < 0){
+        tip.innerHTML = "⚠️ You're in loss. Do NOT chase. Reduce stake or stop for today.";
+        tip.style.borderColor = "rgba(239,68,68,0.4)";
+        tip.style.background = "rgba(239,68,68,0.12)";
+      } else {
+        tip.innerHTML = "🔥 Tip: Keep stake between 2% - 5% of bankroll. Avoid chasing losses.";
+        tip.style.borderColor = "rgba(56,189,248,0.2)";
+        tip.style.background = "rgba(56,189,248,0.12)";
+      }
+
+      analyzeSlip();
+    }
+
+    function renderSlip(){
+      const slipList = document.getElementById("slipList");
+      const totalMatches = document.getElementById("totalMatches");
+      const totalOddsText = document.getElementById("totalOdds");
+      const possibleWin = document.getElementById("possibleWin");
+      const stakeInput = document.getElementById("stake");
+
+      slipList.innerHTML = "";
+
+      if(slip.length === 0){
+        slipList.innerHTML = `<p style="opacity:0.6;text-align:center;padding:20px;">No matches added yet...</p>`;
+        totalMatches.innerText = "0";
+        totalOddsText.innerText = "1.00";
+        possibleWin.innerText = "0.00";
+        analyzeSlip();
+        return;
+      }
+
+      slip.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "slip-item";
+
+        div.innerHTML = `
+          <div>
+            <h4>${item.match}</h4>
+            <p>${item.league} • ${item.market} • Odds: ${item.odds.toFixed(2)}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+            <span class="${getRiskBadge(item.risk)}">${item.risk}</span>
+            <button class="removeBtn" onclick="removeMatch(${index})">Remove</button>
+          </div>
+        `;
+
+        slipList.appendChild(div);
+      });
+
+      totalMatches.innerText = slip.length;
+      totalOddsText.innerText = calculateTotalOdds().toFixed(2);
+
+      const stake = parseFloat(stakeInput.value) || 0;
+      possibleWin.innerText = (stake * calculateTotalOdds()).toFixed(2);
+
+      updateDashboard();
+    }
+
+    bankrollInput.addEventListener("input", updateDashboard);
+    dailyTargetInput.addEventListener("input", updateDashboard);
+
+    // INITIAL LOAD
+    updateSafeSwitch();
+    renderSlip();
+    renderHistory();
+    updateDashboard();
+  </script>
+
+</body>
+</html>
